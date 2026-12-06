@@ -1,16 +1,12 @@
 <?php
 
-
-// creates a Field object for each form field
+// Creates a Field object for each form field
 class Field
 {
-    // flag to indicate if any of the field has an error
     private $hasError = FALSE;
+    private $value = '';
 
-    // the value of the field
-    private  $value;
-
-    // constructor
+    // Constructor
     public function __construct(
         private $name,
         private $message = '',
@@ -18,26 +14,36 @@ class Field
     ) {
     }
 
-    // getters and setters
+    // Getters and setters
     public function getName()
     {
         return $this->name;
     }
+
     public function getMessage()
     {
         return $this->message;
     }
+
     public function hasError()
     {
         return $this->hasError;
     }
+
     public function isRequired()
     {
         return $this->required;
     }
+
+    // Check for empty or whitespace-only values
     public function isEmpty()
     {
-        return empty($this->value);
+        return trim((string) $this->value) === '';
+    }
+
+    public function getValue()
+    {
+        return $this->value;
     }
 
     public function setValue($value)
@@ -50,15 +56,22 @@ class Field
         $this->message = $message;
         $this->hasError = TRUE;
     }
+
     public function clearErrorMessage()
     {
         $this->message = '';
         $this->hasError = FALSE;
     }
 
+    // Display validation messages safely
     public function getHTML()
     {
-        $message = htmlspecialchars($this->message);
+        $message = htmlspecialchars(
+            $this->message,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+
         if ($this->hasError()) {
             return '<span class="error">' . $message . '</span>';
         } else {
@@ -67,8 +80,7 @@ class Field
     }
 }
 
-
-// creates a Fields array to hold all the Field objects
+// Creates a Fields array to hold all Field objects
 class Fields
 {
     private $fields = [];
@@ -91,6 +103,7 @@ class Fields
                 return TRUE;
             }
         }
+
         return FALSE;
     }
 }

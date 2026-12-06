@@ -1,9 +1,8 @@
 <?php
 
-// class to validate form fields
+// Class to validate form fields
 class Validate
 {
-    // array to hold all the form Field objects
     private $fields;
 
     public function __construct()
@@ -16,19 +15,30 @@ class Validate
         return $this->fields;
     }
 
-    // validate generic text field and return the Field object
-    public function text($name, $value, $min = 1, $max = 50){
-        // get Field object and set the value
+    // Validate generic text fields
+    public function text($name, $value, $min = 1, $max = 50)
+    {
         $field = $this->fields->getField($name);
+
+        // Handle missing values and remove unnecessary spaces
+        $value = trim((string) $value);
         $field->setValue($value);
 
-        // validate the value and set/clear error message
-        if($field->isRequired() && $field->isEmpty()){
-            $field->setErrorMessage('Required.');
-        } else if(strlen($value) < $min && !$field->isEmpty()) {
-            $field->setErrorMessage("Too short. Value must be within $min to $max characters.");
-        } else if(strlen($value) > $max){
-            $field->setErrorMessage("Too long. Value must be within $min to $max characters.");
+        // Check for empty required fields
+        if ($value === '') {
+            if ($field->isRequired()) {
+                $field->setErrorMessage('Required.');
+            } else {
+                $field->clearErrorMessage();
+            }
+        } else if (strlen($value) < $min) {
+            $field->setErrorMessage(
+                "Too short. Value must be within $min to $max characters."
+            );
+        } else if (strlen($value) > $max) {
+            $field->setErrorMessage(
+                "Too long. Value must be within $min to $max characters."
+            );
         } else {
             $field->clearErrorMessage();
         }
@@ -36,67 +46,69 @@ class Validate
         return $field;
     }
 
-//    // validate a field with generic pattern and set/clear error message
-//    public function pattern(&$field, $pattern, $message){
-//
-//        $match = preg_match($pattern, $field->getValue());
-//        if($match === FALSE){
-//            $field->setErrorMessage('Error testing field.');
-//        } else if ($match != 1){
-//            $field->setErrorMessage($message);
-//        } else {
-//            $field->clearErrorMessage();
-//        }
-//        return $field;
-//    }
+    // Reusable method for pattern validation
+    private function pattern($field, $value, $pattern, $message)
+    {
+        $match = preg_match($pattern, $value);
 
-    public function postalCode($name, $value){
-        // text field check
+        if ($match === FALSE) {
+            $field->setErrorMessage('Error testing field.');
+        } else if ($match !== 1) {
+            $field->setErrorMessage($message);
+        } else {
+            $field->clearErrorMessage();
+        }
+    }
+
+    // Validate postal code
+    public function postalCode($name, $value)
+    {
         $this->text($name, $value, 1, 20);
     }
 
-    public function phone($name, $value){
-        // skip validation if field is not required and empty
-        if(empty($value)) return;
+    // Validate phone number
+    public function phone($name, $value)
+    {
+        $value = trim((string) $value);
 
-        // text field check
-        $message = 'Use (999) 999-9999 format.';
         $field = $this->text($name, $value, 1, 14);
 
-        // overriding the min/max error message if the text field check failed
-        if($field->hasError()){
+        // Preserve required-field errors and allow optional empty fields
+        if ($value === '') {
+            return;
+        }
+
+        $message = 'Use (999) 999-9999 format.';
+
+        if ($field->hasError()) {
             $field->setErrorMessage($message);
             return;
-            // validate phone number format
-        } else {
-            $pattern = '/^\(\d{3}\) \d{3}-\d{4}$/';
-            $match = preg_match($pattern, $value);
-            if($match === FALSE){
-                $field->setErrorMessage('Error testing field.');
-            } else if ($match != 1){
-                $field->setErrorMessage($message);
-            } else {
-                $field->clearErrorMessage();
-            }
         }
+
+        $pattern = '/^\(\d{3}\) \d{3}-\d{4}$/';
+
+        $this->pattern($field, $value, $pattern, $message);
     }
 
-    public function email($name, $value){
-        // text field check
+    // Validate email address
+    public function email($name, $value)
+    {
+        $value = trim((string) $value);
+
         $field = $this->text($name, $value);
 
-        // validate email format
-        if (!$field->hasError() && !$field->isEmpty()) {
-            if (filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                $field->clearErrorMessage();
+        if (!$field->hasError() && $value !== '') {
+            if (filter_var($value, FILTER_VALIDATE_EMAIL) === FALSE) {
+                $field->setErrorMessage('Invalid email address.');
             } else {
-                $field->setErrorMessage("Invalid email address.");
+                $field->clearErrorMessage();
             }
         }
     }
 
-    public function password($name, $value){
-        // text field check
+    // Validate password length
+    public function password($name, $value)
+    {
         $this->text($name, $value, 6, 20);
     }
 }
