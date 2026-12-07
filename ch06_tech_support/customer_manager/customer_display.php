@@ -3,7 +3,7 @@
 
     <!-- display a table of customer information -->
     <h2>View/Update Customer</h2>
-    <form action="." method="post" id="aligned">
+    <form class="format" action="." method="post" id="aligned">
         <input type="hidden" name="action" value="update_customer">
         <input type="hidden" name="customer_id" 
                value="<?php echo htmlspecialchars($customer['customerID']); ?>">
@@ -19,7 +19,7 @@
         <?php echo $fields->getField('last_name')->getHTML(); ?><br>
 
         <label>Address:</label>
-        <input type="text" name="address" 
+        <input style="width: 170px;" type="text" name="address" 
                value="<?php echo htmlspecialchars($customer['address']); ?>" 
                size="50"><br>
         <?php echo $fields->getField('address')->getHTML(); ?><br>
@@ -40,8 +40,16 @@
         <?php echo $fields->getField('postal_code')->getHTML(); ?><br>
 
         <label>Country Code:</label>
-        <input type="text" name="country_code" 
-               value="<?php echo htmlspecialchars($customer['countryCode']); ?>"><br>
+        <select type="text" name="country_code" value=" ?>">
+              <option value="unitedStates">United States</option>
+              <option value="unitedStates">Canada</option>
+              <option value="unitedStates">Mexico</option>
+              <option value="unitedStates">United Kingdom</option>
+              <option value="unitedStates">France</option>
+              <option value="unitedStates">Germany</option>
+              <option value="unitedStates">Spain</option>
+        </select>
+        <br><br>
 
         <label>Phone:</label>
         <input type="text" name="phone" 
@@ -49,7 +57,7 @@
         <?php echo $fields->getField('phone')->getHTML(); ?><br>
 
         <label>Email:</label>
-        <input type="text" name="email" 
+        <input style="width: 170px;" type="text" name="email" 
                value="<?php echo htmlspecialchars($customer['email']); ?>" 
                size="50"><br>
         <?php echo $fields->getField('email')->getHTML(); ?><br>
@@ -65,4 +73,13 @@
     <p><a href="">Search Customers</a></p>
 
 </main>
+
+
+<style>
+       span {
+              position: relative;
+              left: 330px;
+              bottom: 27px;
+       }
+</style>
 <?php include '../view/footer.php'; ?>
