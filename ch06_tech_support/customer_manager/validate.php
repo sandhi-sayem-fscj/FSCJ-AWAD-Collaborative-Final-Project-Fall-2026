@@ -33,11 +33,11 @@ class Validate
             }
         } else if (strlen($value) < $min) {
             $field->setErrorMessage(
-                "Too short. Value must be within $min to $max characters."
+                'Too short.'
             );
         } else if (strlen($value) > $max) {
             $field->setErrorMessage(
-                "Too long. Value must be within $min to $max characters."
+                'Too long.'
             );
         } else {
             $field->clearErrorMessage();
